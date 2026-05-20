@@ -1,0 +1,21 @@
+--- src/app/dashboard/integrations/page.tsx
++++ src/app/dashboard/integrations/page.tsx
+@@ -5,7 +5,7 @@
+ import { db } from '@/firebase/config';
+ import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
+ import toast, { Toaster } from 'react-hot-toast';
+-import { Link2Off } from 'lucide-react';
+-import { Instagram } from 'lucide-react';
++import { Link2Off, Share2 } from 'lucide-react';
+
+ export default function IntegrationsPage() {
+   const { user } = useAuth();
+@@ -53,7 +53,7 @@
+         <div className="flex items-center justify-between">
+           <div className="flex items-center space-x-4">
+             <div className="bg-pink-100 p-3 rounded-full">
+-              <Instagram className="h-6 w-6 text-pink-600" />
++              <Share2 className="h-6 w-6 text-pink-600" />
+             </div>
+             <div>
+               <h2 className="text-lg font-medium text-gray-900">Instagram Business</h2>
