@@ -1,0 +1,199 @@
+{
+  "name": "Follower-Gated Auto DM (Webhook Trigger)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "instagram-comment",
+        "options": {}
+      },
+      "id": "e0842e47-e179-45e0-b6f7-b2f7df2b85e0",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ],
+      "webhookId": "b18361b7-a3f8-450c-99d8-8e6d8a3a0e7f"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.body.entry[0].changes[0].value.text }}",
+              "operation": "contains",
+              "value2": "price"
+            }
+          ]
+        }
+      },
+      "id": "22ff067f-44eb-410a-845b-381b16ab20b3",
+      "name": "Check Keyword",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        450,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://graph.instagram.com/v20.0/{{ $json.body.entry[0].changes[0].value.from.id }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "is_user_follow_business"
+            },
+            {
+              "name": "access_token",
+              "value": "YOUR_IG_ACCESS_TOKEN"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c1f77d56-a19e-4f32-8414-0ecbd2b6f12d",
+      "name": "Check Follower Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        650,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.is_user_follow_business }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "3c988b4d-b8d7-4638-b7eb-d5db5ffcc9aa",
+      "name": "Is Follower?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        850,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/v20.0/{{ $('Webhook').item.json.body.entry[0].id }}/messages",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "recipient",
+              "value": "={{ { id: $('Webhook').item.json.body.entry[0].changes[0].value.from.id } }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ { text: 'Hi! Here is the link you requested: https://example.com' } }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a901ffc2-b5b4-4b57-a9a3-5c742c36ad90",
+      "name": "Send Link DM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1100,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/v20.0/{{ $('Webhook').item.json.body.entry[0].id }}/messages",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "recipient",
+              "value": "={{ { id: $('Webhook').item.json.body.entry[0].changes[0].value.from.id } }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ { text: 'Hi 👋 Please follow our account first, then comment again to receive the information.' } }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "764b8bb3-41bb-4577-bd1c-1f60fde2c9e7",
+      "name": "Send Follow Request DM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [
+        1100,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Check Keyword",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Keyword": {
+      "main": [
+        [
+          {
+            "node": "Check Follower Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Follower Status": {
+      "main": [
+        [
+          {
+            "node": "Is Follower?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Follower?": {
+      "main": [
+        [
+          {
+            "node": "Send Link DM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Follow Request DM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

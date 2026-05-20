@@ -1,0 +1,26 @@
+--- src/app/dashboard/automations/page.tsx
++++ src/app/dashboard/automations/page.tsx
+@@ -42,6 +42,11 @@
+     }
+   };
+
++  useEffect(() => {
++    fetchAutomations();
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [user]);
++
+   const handleCreate = async (e: React.FormEvent) => {
+     e.preventDefault();
+     if (!user) return;
+@@ -102,9 +107,9 @@
+           {automations.map((auto) => (
+             <li key={auto.id} className="p-4 flex items-center justify-between">
+               <div>
+                 <h3 className="text-lg font-medium text-gray-900">
+-                  Trigger: <span className="font-bold text-indigo-600">"{auto.keyword}"</span>
++                  Trigger: <span className="font-bold text-indigo-600">&quot;{auto.keyword}&quot;</span>
+                 </h3>
+                 <p className="text-sm text-gray-500 mt-1 truncate max-w-md">
+-                  Action: Send DM "{auto.replyMessage}"
++                  Action: Send DM &quot;{auto.replyMessage}&quot;
+                 </p>

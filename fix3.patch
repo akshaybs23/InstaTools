@@ -1,0 +1,11 @@
+--- src/app/dashboard/page.tsx
++++ src/app/dashboard/page.tsx
+@@ -4,7 +4,7 @@
+ import { useEffect, useState } from 'react';
+ import { useAuth } from '@/hooks/useAuth';
+ import { db } from '@/firebase/config';
+-import { collection, query, where, getDocs, orderBy, limit } from 'firebase/firestore';
++import { collection, query, where, getDocs } from 'firebase/firestore';
+ import { MessageSquare, Zap, AlertCircle, Users } from 'lucide-react';
+
+ export default function DashboardPage() {
